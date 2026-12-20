@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SAM 3 sobre la ortofoto de Cali · GeoAI LATAM</title>
+<meta name="description" content="SAM 3 de Meta, sin entrenar, buscando edificaciones, piscinas y canchas en la ortofoto de 10 cm del IGAC de Santiago de Cali, medido contra las huellas abiertas de Overture Maps.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=EB+Garamond:ital@1&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.css">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<header class="cab">
+  <p class="kicker" id="kicker">6 teselas · 200 × 200 m · ortofoto IGAC de 10 cm</p>
+  <h1>Pedirle a SAM 3 que encuentre piscinas en Cali</h1>
+  <p class="lede">SAM 3, el modelo de segmentación que Meta publicó en noviembre de 2025, encuentra objetos a partir de una palabra. Aquí se le pide <i>building</i>, <i>swimming pool</i> y <i>sports field</i> sobre la ortofoto del IGAC de <span class="geo">Santiago de Cali</span>, sin entrenarlo con nada, y se compara lo que devuelve con lo que ya está en los mapas abiertos de Overture.</p>
+</header>
+
+<section class="cifras" id="cifras" aria-label="Cifras del estudio"></section>
+
+<main class="visor">
+  <div class="controles">
+    <div>
+      <p class="kicker" style="margin-bottom:6px">Tesela</p>
+      <div class="teselas" id="teselas"></div>
+    </div>
+    <p class="que" id="que"></p>
+    <fieldset id="capas"><legend>Lo que encontró SAM 3</legend></fieldset>
+    <label>Prompt para edificaciones <select id="modo"></select></label>
+    <label class="check capa"><input type="checkbox" id="ref"> <span class="muestra" style="border-color:#fff;border-style:dashed"></span> Overture (la referencia)</label>
+    <table class="cuentas" id="cuentas"></table>
+  </div>
+  <div class="mapas"><div id="mapa" class="mapa"></div></div>
+</main>
+
+<section class="bloque">
+  <h2>Lo que se aprende</h2>
+  <div class="hallazgos" id="hallazgos"></div>
+</section>
+
+<section class="bloque metodo">
+  <h2>Cómo se midió</h2>
+  <ol>
+    <li><b>La imagen.</b> Seis cuadros de 200 m de la ortofoto de Cali del IGAC (10 cm), llevados a 20 cm para que entren en los 1.008 píxeles con que trabaja SAM 3.</li>
+    <li><b>La referencia.</b> Las huellas de edificaciones de <a href="https://overturemaps.org">Overture Maps</a> (que reúne OpenStreetMap, Microsoft y Google) y sus canchas (<i>pitch</i>). Overture casi no tiene piscinas en esta zona, así que las piscinas se cuentan a ojo y no se puntúan.</li>
+    <li><b>Dos maneras de pedir.</b> Solo texto, y texto más una caja de ejemplo (el objeto de referencia más grande de la tesela, que luego se saca de la cuenta).</li>
+    <li><b>Las medidas.</b> IoU de píxel (lo que coincide entre lo encontrado y la referencia, sobre lo que cubren los dos) y, por objeto, cuántos de la referencia encontró con un IoU de al menos 0,5.</li>
+  </ol>
+  <p>La referencia también se equivoca: Overture no tiene todos los edificios de la tesela del barrio mixto, y en las casas pegadas traza cada lote, mientras que SAM 3 a veces marca la manzana entera. Por eso la precisión por objeto es un piso, no la cifra exacta.</p>
+  <h2 style="margin-top:22px">Por clase, promedio de las teselas</h2>
+  <div style="overflow-x:auto"><table class="tabla" id="tabla"></table></div>
+</section>
+<footer class="pie">Un proyecto de <a href="https://geoailatam.terrnova.com">GeoAI LATAM</a> · código Apache-2.0 · ortofoto © IGAC, CC BY 4.0 · huellas y canchas © Overture Maps Foundation (ODbL) · SAM 3 © Meta, SAM License · fondo Esri World Imagery</footer>
+<script src="https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

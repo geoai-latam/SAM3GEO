@@ -1,0 +1,377 @@
+{
+ "modelo": "facebook/sam3",
+ "dispositivo": "NVIDIA GeForce RTX 4060 Laptop GPU",
+ "segundos_por_pasada": 0.99,
+ "umbral": 0.4,
+ "resumen": {
+  "edificacion": {
+   "texto": {
+    "iou": 0.4242853911942097,
+    "f1": 0.5834472682803425,
+    "exhaustividad_obj": 0.15715584523517015,
+    "precision_obj": 0.2774425395393137,
+    "teselas": 6
+   },
+   "texto:roof": {
+    "iou": 0.40987643567413484,
+    "f1": 0.5743306437540663,
+    "exhaustividad_obj": 0.17964673230800302,
+    "precision_obj": 0.22104679720040413,
+    "teselas": 6
+   },
+   "ejemplo": {
+    "iou": 0.44992992110417823,
+    "f1": 0.6123111893372555,
+    "exhaustividad_obj": 0.19487251607427472,
+    "precision_obj": 0.27118208943656513,
+    "teselas": 6
+   }
+  },
+  "cancha": {
+   "texto": {
+    "iou": 0.7741224796561376,
+    "f1": 0.8721419707312648,
+    "exhaustividad_obj": 0.7222222222222223,
+    "precision_obj": 0.7047619047619048,
+    "teselas": 3
+   },
+   "ejemplo": {
+    "iou": 0.6984791434268247,
+    "f1": 0.8176780559161001,
+    "exhaustividad_obj": 0.5,
+    "precision_obj": 0.42857142857142855,
+    "teselas": 2
+   }
+  }
+ },
+ "por_tesela": {
+  "casas-en-hilera": {
+   "edificacion": {
+    "texto": {
+     "iou": 0.16791375746247056,
+     "f1": 0.28754478897020147,
+     "objetos_ref": 179,
+     "objetos_pred": 26,
+     "exhaustividad_obj": 0.08379888268156424,
+     "precision_obj": 0.5769230769230769
+    },
+    "texto:roof": {
+     "iou": 0.25991786794280847,
+     "f1": 0.41259493901328964,
+     "objetos_ref": 179,
+     "objetos_pred": 50,
+     "exhaustividad_obj": 0.12290502793296089,
+     "precision_obj": 0.44
+    },
+    "ejemplo": {
+     "iou": 0.6131514533229633,
+     "f1": 0.7601908079491485,
+     "objetos_ref": 178,
+     "objetos_pred": 88,
+     "exhaustividad_obj": 0.1797752808988764,
+     "precision_obj": 0.36363636363636365
+    }
+   },
+   "piscina": {
+    "texto": {
+     "iou": null,
+     "f1": null,
+     "objetos_ref": 0,
+     "objetos_pred": 0,
+     "exhaustividad_obj": null,
+     "precision_obj": null
+    }
+   },
+   "cancha": {
+    "texto": {
+     "iou": null,
+     "f1": null,
+     "objetos_ref": 0,
+     "objetos_pred": 0,
+     "exhaustividad_obj": null,
+     "precision_obj": null
+    }
+   }
+  },
+  "colegio-y-estadio": {
+   "edificacion": {
+    "texto": {
+     "iou": 0.4962923728813559,
+     "f1": 0.663362831858407,
+     "objetos_ref": 31,
+     "objetos_pred": 31,
+     "exhaustividad_obj": 0.2903225806451613,
+     "precision_obj": 0.3225806451612903
+    },
+    "texto:roof": {
+     "iou": 0.4324873473787238,
+     "f1": 0.6038271097753465,
+     "objetos_ref": 31,
+     "objetos_pred": 42,
+     "exhaustividad_obj": 0.1935483870967742,
+     "precision_obj": 0.14285714285714285
+    },
+    "ejemplo": {
+     "iou": 0.41680641002798363,
+     "f1": 0.5883745402023572,
+     "objetos_ref": 30,
+     "objetos_pred": 34,
+     "exhaustividad_obj": 0.23333333333333334,
+     "precision_obj": 0.23529411764705882
+    }
+   },
+   "piscina": {
+    "texto": {
+     "iou": 0.6414823326630279,
+     "f1": 0.7815890794539727,
+     "objetos_ref": 1,
+     "objetos_pred": 2,
+     "exhaustividad_obj": 1.0,
+     "precision_obj": 0.5
+    },
+    "ejemplo": {
+     "iou": 0.0,
+     "f1": 0.0,
+     "objetos_ref": 0,
+     "objetos_pred": 2,
+     "exhaustividad_obj": null,
+     "precision_obj": 0.0
+    }
+   },
+   "cancha": {
+    "texto": {
+     "iou": 0.7253879588160439,
+     "f1": 0.8408404093810913,
+     "objetos_ref": 6,
+     "objetos_pred": 5,
+     "exhaustividad_obj": 0.3333333333333333,
+     "precision_obj": 0.4
+    },
+    "ejemplo": {
+     "iou": 0.590281268220109,
+     "f1": 0.7423608389486592,
+     "objetos_ref": 5,
+     "objetos_pred": 2,
+     "exhaustividad_obj": 0.0,
+     "precision_obj": 0.0
+    }
+   }
+  },
+  "canchas-de-tenis": {
+   "edificacion": {
+    "texto": {
+     "iou": 0.45289295252658796,
+     "f1": 0.6234360924375122,
+     "objetos_ref": 93,
+     "objetos_pred": 45,
+     "exhaustividad_obj": 0.06451612903225806,
+     "precision_obj": 0.13333333333333333
+    },
+    "texto:roof": {
+     "iou": 0.3755006583623031,
+     "f1": 0.5459839747505192,
+     "objetos_ref": 93,
+     "objetos_pred": 54,
+     "exhaustividad_obj": 0.07526881720430108,
+     "precision_obj": 0.12962962962962962
+    },
+    "ejemplo": {
+     "iou": 0.4554801038062284,
+     "f1": 0.6258829682592041,
+     "objetos_ref": 92,
+     "objetos_pred": 46,
+     "exhaustividad_obj": 0.06521739130434782,
+     "precision_obj": 0.13043478260869565
+    }
+   },
+   "piscina": {
+    "texto": {
+     "iou": 0.6365356317006516,
+     "f1": 0.7779062299293513,
+     "objetos_ref": 1,
+     "objetos_pred": 1,
+     "exhaustividad_obj": 1.0,
+     "precision_obj": 1.0
+    },
+    "ejemplo": {
+     "iou": 0.0,
+     "f1": 0.0,
+     "objetos_ref": 0,
+     "objetos_pred": 1,
+     "exhaustividad_obj": null,
+     "precision_obj": 0.0
+    }
+   },
+   "cancha": {
+    "texto": {
+     "iou": 0.8202686421778472,
+     "f1": 0.9012610811077235,
+     "objetos_ref": 12,
+     "objetos_pred": 14,
+     "exhaustividad_obj": 0.8333333333333334,
+     "precision_obj": 0.7142857142857143
+    },
+    "ejemplo": {
+     "iou": 0.8066770186335404,
+     "f1": 0.8929952728835411,
+     "objetos_ref": 11,
+     "objetos_pred": 14,
+     "exhaustividad_obj": 1.0,
+     "precision_obj": 0.8571428571428571
+    }
+   }
+  },
+  "conjunto-con-piscina": {
+   "edificacion": {
+    "texto": {
+     "iou": 0.5769806832448624,
+     "f1": 0.7317536471754904,
+     "objetos_ref": 39,
+     "objetos_pred": 11,
+     "exhaustividad_obj": 0.05128205128205128,
+     "precision_obj": 0.18181818181818182
+    },
+    "texto:roof": {
+     "iou": 0.5997278341882131,
+     "f1": 0.7497873342843308,
+     "objetos_ref": 39,
+     "objetos_pred": 32,
+     "exhaustividad_obj": 0.38461538461538464,
+     "precision_obj": 0.46875
+    },
+    "ejemplo": {
+     "iou": 0.5705424327684355,
+     "f1": 0.726554623249148,
+     "objetos_ref": 38,
+     "objetos_pred": 38,
+     "exhaustividad_obj": 0.5,
+     "precision_obj": 0.5
+    }
+   },
+   "piscina": {
+    "texto": {
+     "iou": 0.0,
+     "f1": 0.0,
+     "objetos_ref": 0,
+     "objetos_pred": 2,
+     "exhaustividad_obj": null,
+     "precision_obj": 0.0
+    }
+   },
+   "cancha": {
+    "texto": {
+     "iou": 0.0,
+     "f1": 0.0,
+     "objetos_ref": 0,
+     "objetos_pred": 2,
+     "exhaustividad_obj": null,
+     "precision_obj": 0.0
+    }
+   }
+  },
+  "bloques-y-parqueaderos": {
+   "edificacion": {
+    "texto": {
+     "iou": 0.42428271085827357,
+     "f1": 0.5957844009811796,
+     "objetos_ref": 31,
+     "objetos_pred": 40,
+     "exhaustividad_obj": 0.3225806451612903,
+     "precision_obj": 0.25
+    },
+    "texto:roof": {
+     "iou": 0.414155406751081,
+     "f1": 0.5857282796133034,
+     "objetos_ref": 31,
+     "objetos_pred": 67,
+     "exhaustividad_obj": 0.25806451612903225,
+     "precision_obj": 0.11940298507462686
+    },
+    "ejemplo": {
+     "iou": 0.3453185193456535,
+     "f1": 0.513363213811421,
+     "objetos_ref": 30,
+     "objetos_pred": 24,
+     "exhaustividad_obj": 0.1,
+     "precision_obj": 0.125
+    }
+   },
+   "piscina": {
+    "texto": {
+     "iou": 0.0,
+     "f1": 0.0,
+     "objetos_ref": 0,
+     "objetos_pred": 6,
+     "exhaustividad_obj": null,
+     "precision_obj": 0.0
+    }
+   },
+   "cancha": {
+    "texto": {
+     "iou": 0.7767108379745215,
+     "f1": 0.8743244217049795,
+     "objetos_ref": 1,
+     "objetos_pred": 1,
+     "exhaustividad_obj": 1.0,
+     "precision_obj": 1.0
+    },
+    "ejemplo": {
+     "iou": 0.0,
+     "f1": 0.0,
+     "objetos_ref": 0,
+     "objetos_pred": 1,
+     "exhaustividad_obj": null,
+     "precision_obj": 0.0
+    }
+   }
+  },
+  "barrio-mixto": {
+   "edificacion": {
+    "texto": {
+     "iou": 0.4273498701917081,
+     "f1": 0.5988018482592646,
+     "objetos_ref": 23,
+     "objetos_pred": 15,
+     "exhaustividad_obj": 0.13043478260869565,
+     "precision_obj": 0.2
+    },
+    "texto:roof": {
+     "iou": 0.3774694994216797,
+     "f1": 0.548062225087608,
+     "objetos_ref": 23,
+     "objetos_pred": 39,
+     "exhaustividad_obj": 0.043478260869565216,
+     "precision_obj": 0.02564102564102564
+    },
+    "ejemplo": {
+     "iou": 0.29828060735380524,
+     "f1": 0.4595009825522539,
+     "objetos_ref": 22,
+     "objetos_pred": 11,
+     "exhaustividad_obj": 0.09090909090909091,
+     "precision_obj": 0.2727272727272727
+    }
+   },
+   "piscina": {
+    "texto": {
+     "iou": 0.0,
+     "f1": 0.0,
+     "objetos_ref": 0,
+     "objetos_pred": 2,
+     "exhaustividad_obj": null,
+     "precision_obj": 0.0
+    }
+   },
+   "cancha": {
+    "texto": {
+     "iou": null,
+     "f1": null,
+     "objetos_ref": 0,
+     "objetos_pred": 0,
+     "exhaustividad_obj": null,
+     "precision_obj": null
+    }
+   }
+  }
+ }
+}
