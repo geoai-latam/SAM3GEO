@@ -36,6 +36,26 @@ Lo que dicen:
   pegadas traza cada lote donde SAM 3 a veces marca la manzana. La precisión por objeto es un piso, no la cifra exacta.
 - **1,0 s por tesela y por palabra** en una RTX 4060 Laptop GPU de 8 GB, en media precisión.
 
+### Y con LoRA
+
+¿Vale la pena ajustarlo? Con `estudio/lora.py` se ajusta SAM 3 con LoRA sobre 142 ventanas del mismo sector,
+lejos de las seis de evaluación, con Overture como etiqueta (16.9 min y 5.1 GB en la RTX 4060 Laptop GPU).
+El criterio de éxito, fijado antes de entrenar: **superar al mejor SAM 3 sin ajuste en el promedio sin empeorar ninguna
+tesela en más de 0,05.** IoU de edificaciones:
+
+| | IoU promedio | Casas pegadas |
+|---|---:|---:|
+| Instancias con «building» (lo de arriba) | 0,42 | 0,17 |
+| Cabeza semántica de SAM 3, sin ajuste | 0,52 | 0,72 |
+| Cabeza semántica + LoRA | **0,55** | 0,73 |
+
+Cumple: mejora las seis teselas. Pero la sorpresa es otra: **la mayor ganancia es gratis.** SAM 3 trae una cabeza de
+segmentación semántica que casi nadie lee, y en las casas pegadas pasa de 0,17 a 0,72
+sin entrenar nada. El LoRA suma unos 3 puntos encima. Si lo que se necesita es un mapa de cobertura y no
+objetos sueltos, conviene empezar por ahí. El adaptador (5,8 MB) y su ficha están listos en `modelos/` para subirlos
+a Hugging Face; las teselas de evaluación son vecinas de las de entrenamiento, así que no prueba que generalice a
+otra ciudad.
+
 ### Correrlo
 
 El [notebook](sam3_ortofoto_cali.ipynb) hace una tesela de punta a punta en Colab y deja los polígonos en GeoJSON
@@ -47,6 +67,7 @@ pip install "transformers>=4.57" torch rasterio duckdb shapely pyproj pyyaml req
 python -m estudio.preparar       # teselas del IGAC y referencia de Overture en datos/
 python -m estudio.evaluar        # SAM 3 en cada tesela: resultados/metricas.json y polígonos por tesela
 python -m estudio.exportar_web   # capas del visor en web/datos/
+ORTO_LOCAL=<mosaico.tif> python -m estudio.lora entrenar   # y evaluar: el LoRA y su comparación
 ```
 
 Las teselas, las clases y los prompts están en [`estudio/teselas.yaml`](estudio/teselas.yaml): para otra ciudad,

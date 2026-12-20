@@ -52,7 +52,7 @@ legend{font-size:13px;font-weight:500;padding:0;margin-bottom:4px}
 .cuentas{width:100%;border-collapse:collapse;font-size:13px}
 .cuentas th,.cuentas td{text-align:left;padding:4px 4px;border-bottom:1px solid var(--filete)}
 .cuentas td.n{text-align:right;font-family:"JetBrains Mono",monospace;font-size:12.5px;font-variant-numeric:tabular-nums}
-.hallazgos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
+.hallazgos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 40px;max-width:980px}
 .hallazgos h3{font-size:17px;margin:0 0 6px;color:var(--forest-deep)}
 .hallazgos p{margin:0;color:var(--ink85);font-size:15px}
 .tabla{width:100%;max-width:760px;border-collapse:collapse;font-size:14px;margin-top:8px}

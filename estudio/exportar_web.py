@@ -57,7 +57,10 @@ def main():
             ref[f["properties"]["clase"]] = ref.get(f["properties"]["clase"], 0) + 1
         indice.append({"id": t["id"], "que_hay": t["que_hay"], "esquinas": esquinas, "sam3": cuenta, "referencia": ref,
                        "metricas": met["por_tesela"][t["id"]]})
-    meta = {"teselas": indice, "resumen": met["resumen"], "segundos_por_pasada": met["segundos_por_pasada"],
+    lora = RAIZ / "resultados" / "lora.json"
+    meta_lora = json.loads(lora.read_text(encoding="utf-8")) if lora.exists() else None
+    meta = {"lora": meta_lora and {"promedio": meta_lora["promedio"], "casas": meta_lora["por_tesela"]["casas-en-hilera"], "minutos": meta_lora["entrenamiento"]["minutos"]},
+            "teselas": indice, "resumen": met["resumen"], "segundos_por_pasada": met["segundos_por_pasada"],
             "dispositivo": met["dispositivo"], "clases": {k: {"prompt": v["prompt"], "otros_prompts": v.get("otros_prompts", []), "medir": v.get("medir", True)} for k, v in CONFIG["clases"].items()}}
     (web / "meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=1), encoding="utf-8")
     print("listo:", len(indice), "teselas")

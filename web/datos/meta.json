@@ -1,4 +1,17 @@
 {
+ "lora": {
+  "promedio": {
+   "sin_ajuste": 0.5235171193319522,
+   "lora": 0.5506179231365268,
+   "instancias_building": 0.4242853911942097
+  },
+  "casas": {
+   "sin_ajuste": 0.7247092890345196,
+   "lora": 0.7321169517327841,
+   "instancias_building": 0.16791375746247056
+  },
+  "minutos": 16.9
+ },
  "teselas": [
   {
    "id": "casas-en-hilera",

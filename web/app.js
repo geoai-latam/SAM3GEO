@@ -57,6 +57,10 @@ function hallazgos() {
     ["Canchas: casi enteras", "Las canchas que sí están en Overture las encuentra con un IoU de " + fmt(r.cancha.texto.iou) + ", incluidas las de polvo de ladrillo y las sintéticas del colegio. Dar una caja de ejemplo no ayudó: con tan pocas canchas por tesela, quitar la de ejemplo deja casi nada que medir."],
     ["Casas pegadas: un ejemplo cambia todo", "En las manzanas de casas con techo de barro, «building» se queda con las de techo claro (IoU " + fmt(hil.texto.iou) + "). Con una caja sobre una sola casa sube a " + fmt(hil.ejemplo.iou) + ". Pero el mismo truco empeora otras teselas, y el promedio apenas se mueve (" + fmt(r.edificacion.texto.iou) + " a " + fmt(r.edificacion.ejemplo.iou) + "): no hay una palabra ni un ejemplo que sirva en todas partes. Ahí entra el ajuste con LoRA."],
   ];
+  if (META.lora) {
+    const L = META.lora;
+    h.push(["Lo gratis antes que el LoRA", "SAM 3 trae además un mapa de «dónde hay lo que pediste» que casi nadie lee. En las casas pegadas da " + fmt(L.casas.sin_ajuste) + " sin entrenar, contra " + fmt(L.casas.instancias_building) + " de los objetos sueltos. Un LoRA de " + Math.round(L.minutos) + " minutos sobre el mismo sector lo sube en promedio de " + fmt(L.promedio.sin_ajuste) + " a " + fmt(L.promedio.lora) + ", sin empeorar ninguna tesela."]);
+  }
   document.getElementById("hallazgos").innerHTML = h.map(([t, p]) => "<div><h3>" + t + "</h3><p>" + p + "</p></div>").join("");
 }
 

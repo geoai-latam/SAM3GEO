@@ -1,0 +1,55 @@
+{
+ "medida": "IoU de píxel contra las huellas de Overture, edificaciones, seis teselas de evaluación",
+ "promedio": {
+  "sin_ajuste": 0.5235171193319522,
+  "lora": 0.5506179231365268,
+  "instancias_building": 0.4242853911942097
+ },
+ "por_tesela": {
+  "casas-en-hilera": {
+   "sin_ajuste": 0.7247092890345196,
+   "lora": 0.7321169517327841,
+   "instancias_building": 0.16791375746247056
+  },
+  "colegio-y-estadio": {
+   "sin_ajuste": 0.5001819608096851,
+   "lora": 0.5272843738097711,
+   "instancias_building": 0.4962923728813559
+  },
+  "canchas-de-tenis": {
+   "sin_ajuste": 0.4809327674502373,
+   "lora": 0.5268002136608751,
+   "instancias_building": 0.45289295252658796
+  },
+  "conjunto-con-piscina": {
+   "sin_ajuste": 0.5803547202826245,
+   "lora": 0.5869337260020303,
+   "instancias_building": 0.5769806832448624
+  },
+  "bloques-y-parqueaderos": {
+   "sin_ajuste": 0.4276517949138788,
+   "lora": 0.4568065187808437,
+   "instancias_building": 0.42428271085827357
+  },
+  "barrio-mixto": {
+   "sin_ajuste": 0.4272721835007676,
+   "lora": 0.47376575483285666,
+   "instancias_building": 0.4273498701917081
+  }
+ },
+ "criterio": "el LoRA sirve si supera al mejor SAM 3 sin ajuste en el promedio y no empeora ninguna tesela en más de 0,05",
+ "entrenamiento": {
+  "ventanas": 142,
+  "epocas": 6,
+  "lr": 0.0002,
+  "minutos": 16.9,
+  "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "memoria_gb": 5.1,
+  "objetivo_lora": ".*vision_encoder\\.backbone\\.layers\\.(2[4-9]|3[01])\\..*\\.(q_proj|k_proj|v_proj|o_proj)|.*detr_encoder\\..*\\.(q_proj|k_proj|v_proj|o_proj)"
+ },
+ "veredicto": {
+  "supera_promedio": true,
+  "peor_tesela": 0.006579005719405839,
+  "cumple": true
+ }
+}
