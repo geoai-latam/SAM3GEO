@@ -1,76 +1,83 @@
-# 🛰️ SAM 3 para Imágenes Satelitales
+# SAM3GEO
 
-**Tutorial completo de Segment Anything Model 3 aplicado a teledetección**
+**SAM 3 sobre imágenes aéreas y satelitales de América Latina, en español: un tutorial y un estudio medido sobre la ortofoto de Cali.**
 
-![GeoAI LATAM](https://img.shields.io/badge/GeoAI-LATAM-green)
-![Python](https://img.shields.io/badge/Python-3.12+-blue)
-![License](https://img.shields.io/badge/License-MIT-yellow)
+[Abrir el visor](https://geoai-latam.github.io/SAM3GEO/) · [![Abrir en Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/geoai-latam/SAM3GEO/blob/main/sam3_ortofoto_cali.ipynb) · código MIT · datos derivados en [LICENSE-DATA.md](LICENSE-DATA.md)
 
----
+![SAM 3 con la palabra «roof» sobre casas pegadas del sur de Cali, con las huellas de Overture punteadas](docs/casas-pegadas.png)
 
-## 📖 ¿Qué es esto?
+## El estudio: ¿qué encuentra SAM 3 en la ortofoto de Cali sin entrenarlo?
 
-Este repositorio contiene un **tutorial completo en español** sobre cómo usar **SAM 3 (Segment Anything Model 3)** de Meta AI para segmentar objetos en imágenes satelitales.
+SAM 3 (Meta, noviembre de 2025) segmenta objetos a partir de una palabra. Le pedimos *building*, *swimming pool* y
+*sports field* en seis teselas de 200 × 200 m de la [ortofoto de 10 cm del IGAC](https://mapas2.igac.gov.co/image2/rest/services/orto/ortoCali/ImageServer)
+de Santiago de Cali, y comparamos con las huellas y canchas abiertas de [Overture Maps](https://overturemaps.org)
+(release 2026-12-16.0). Las teselas están en un mismo sector del sur de la ciudad, escogidas para que no se
+parezcan: casas en hilera, un colegio con estadio, canchas de tenis, un conjunto con piscina, bloques de
+apartamentos y un barrio mixto.
 
-SAM 3 es el modelo de segmentación más avanzado de Meta, capaz de:
-- 🎯 Segmentar usando **lenguaje natural** ("building", "road", "tree")
-- 🔍 Detectar **+4 millones de conceptos** diferentes
-- 📹 Tracking de objetos en **video**
-- ⚡ Inferencia rápida sin reentrenamiento
+| Clase y forma de pedir | IoU | F1 | Objetos de Overture encontrados | Teselas |
+|---|---:|---:|---:|---:|
+| Canchas, «sports field» | **0,77** | 0,87 | 72 % | 3 |
+| Edificaciones, «building» | 0,42 | 0,58 | 16 % | 6 |
+| Edificaciones, «roof» | 0,41 | 0,57 | 18 % | 6 |
+| Edificaciones, «building» + una caja de ejemplo | 0,45 | 0,61 | 19 % | 6 |
 
-## 🎯 ¿Para quién es?
+Lo que dicen:
 
-- Profesionales GIS que quieren explorar deep learning
-- Data scientists interesados en aplicaciones geoespaciales
-- Estudiantes de teledetección y sensores remotos
-- Cualquier persona curiosa sobre GeoAI
+- **Piscinas: lo que el mapa no tiene, lo encuentra.** Con solo «swimming pool» hizo 13 marcas en las seis teselas y,
+  revisadas una por una ([docs/piscinas.jpg](docs/piscinas.jpg)), todas caen sobre piscinas. Overture tiene 2. Por eso
+  las piscinas no se puntúan: la referencia es la que falla.
+- **Canchas: casi enteras** (IoU 0,77), las de polvo de ladrillo y las sintéticas.
+- **Casas pegadas: el límite.** En las manzanas de techo de barro, «building» se queda con las casas de techo claro
+  (IoU 0,17). Una sola caja de ejemplo sobre una casa lo sube a 0,61, pero el mismo truco empeora
+  otras teselas y el promedio apenas se mueve. Ni una palabra ni un ejemplo sirven en todas partes: ese es el hueco
+  que tiene que llenar el ajuste con LoRA ([SAM3_LoRA](https://github.com/geoai-latam/SAM3_LoRA)).
+- **La referencia también se equivoca.** Overture no tiene todos los edificios del barrio mixto, y en las casas
+  pegadas traza cada lote donde SAM 3 a veces marca la manzana. La precisión por objeto es un piso, no la cifra exacta.
+- **1,0 s por tesela y por palabra** en una RTX 4060 Laptop GPU de 8 GB, en media precisión.
 
-## 📂 Contenido
+### Y con LoRA
 
-```
-├── sam3_geoai_complete_tutorial.ipynb   # Tutorial principal
-├── README.md                             # Este archivo
-└── examples/                             # Ejemplos adicionales
-```
+¿Vale la pena ajustarlo? Con `estudio/lora.py` se ajusta SAM 3 con LoRA sobre 142 ventanas del mismo sector,
+lejos de las seis de evaluación, con Overture como etiqueta (16.9 min y 5.1 GB en la RTX 4060 Laptop GPU).
+El criterio de éxito, fijado antes de entrenar: **superar al mejor SAM 3 sin ajuste en el promedio sin empeorar ninguna
+tesela en más de 0,05.** IoU de edificaciones:
 
-## 🚀 Inicio Rápido
+| | IoU promedio | Casas pegadas |
+|---|---:|---:|
+| Instancias con «building» (lo de arriba) | 0,42 | 0,17 |
+| Cabeza semántica de SAM 3, sin ajuste | 0,52 | 0,72 |
+| Cabeza semántica + LoRA | **0,55** | 0,73 |
 
-### 1. Requisitos
+Cumple: mejora las seis teselas. Pero la sorpresa es otra: **la mayor ganancia es gratis.** SAM 3 trae una cabeza de
+segmentación semántica que casi nadie lee, y en las casas pegadas pasa de 0,17 a 0,72
+sin entrenar nada. El LoRA suma unos 3 puntos encima. Si lo que se necesita es un mapa de cobertura y no
+objetos sueltos, conviene empezar por ahí. El adaptador (5,8 MB) y su ficha están listos en `modelos/` para subirlos
+a Hugging Face; las teselas de evaluación son vecinas de las de entrenamiento, así que no prueba que generalice a
+otra ciudad.
 
-- Python 3.12+
-- PyTorch 2.7+
-- CUDA 12.6+
-- GPU con 16GB VRAM (recomendado)
+### Correrlo
 
-### 2. Instalación
-
-```bash
-# Crear ambiente
-conda create -n sam3 python=3.12
-conda activate sam3
-
-# Instalar PyTorch
-pip install torch==2.7.0 torchvision torchaudio --index-url https://download.pytorch.org/whl/cu126
-
-# Clonar SAM3
-git clone https://github.com/facebookresearch/sam3.git
-cd sam3
-pip install -e ".[notebooks]"
-```
-
-### 3. Acceso al Modelo
-
-⚠️ **Importante**: Necesitas solicitar acceso en [HuggingFace](https://huggingface.co/facebook/sam3)
-
-```bash
-huggingface-cli login --token TU_TOKEN
-```
-
-### 4. Ejecutar el Tutorial
+El [notebook](sam3_ortofoto_cali.ipynb) hace una tesela de punta a punta en Colab y deja los polígonos en GeoJSON
+(EPSG:9377, listos para QGIS o ArcGIS). SAM 3 tiene acceso controlado en Hugging Face: pide acceso en
+[facebook/sam3](https://huggingface.co/facebook/sam3) y guarda tu token como `HF_TOKEN`.
 
 ```bash
-jupyter notebook sam3_geoai_complete_tutorial.ipynb
+pip install "transformers>=4.57" torch rasterio duckdb shapely pyproj pyyaml requests pillow
+python -m estudio.preparar       # teselas del IGAC y referencia de Overture en datos/
+python -m estudio.evaluar        # SAM 3 en cada tesela: resultados/metricas.json y polígonos por tesela
+python -m estudio.exportar_web   # capas del visor en web/datos/
+ORTO_LOCAL=<mosaico.tif> python -m estudio.lora entrenar   # y evaluar: el LoRA y su comparación
 ```
+
+Las teselas, las clases y los prompts están en [`estudio/teselas.yaml`](estudio/teselas.yaml): para otra ciudad,
+cambia el servicio de imágenes y las esquinas. El servicio del IGAC es lento con zonas que nadie ha pedido antes
+(el script reintenta); si ya tienes un mosaico de la misma ortofoto, `ORTO_LOCAL=<ruta.tif>` lo recorta de ahí.
+
+## El tutorial
+
+[`sam3-geoai-latam-tutorial.ipynb`](sam3-geoai-latam-tutorial.ipynb) es la introducción: qué es SAM 3, cómo se
+instala y cómo se le pide algo a una imagen satelital.
 
 ## 📊 Lo que aprenderás
 
@@ -125,11 +132,11 @@ export_masks(result, "output.png", mode='instances')   # Por instancia
 
 ## 📜 Licencia
 
-Este tutorial está bajo licencia MIT. Siéntete libre de usar, modificar y compartir.
+El código y los notebooks, [MIT](LICENSE). Las capas que publica el estudio (teselas, polígonos, cifras), según [LICENSE-DATA.md](LICENSE-DATA.md). SAM 3 tiene su propia licencia, la [SAM License](https://huggingface.co/facebook/sam3/blob/main/LICENSE) de Meta: el modelo no viene en este repositorio.
 
 ## 👤 Autor
 
-**Sebastian Forero** - [GeoAI LATAM](https://geo-ai-latam.vercel.app)
+**Sebastian Forero** - [GeoAI LATAM](https://geoailatam.terrnova.com)
 
 - LinkedIn: [@sebastianforero](https://www.linkedin.com/in/sebastian-forero-552581145/)
 - GitHub: [@geoai-latam](https://github.com/geoai-latam)
@@ -152,3 +159,8 @@ Dale una estrella ⭐ al repositorio y comparte con otros profesionales GIS inte
 ¿Tienes dudas? → 💬 Issues  
 ¿Quieres contribuir? → 🔀 Pull Request
 ```
+
+
+---
+
+Un proyecto de [GeoAI LATAM](https://geoailatam.terrnova.com).

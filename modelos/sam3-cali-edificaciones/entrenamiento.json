@@ -1,0 +1,9 @@
+{
+ "ventanas": 142,
+ "epocas": 6,
+ "lr": 0.0002,
+ "minutos": 16.9,
+ "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+ "memoria_gb": 5.1,
+ "objetivo_lora": ".*vision_encoder\\.backbone\\.layers\\.(2[4-9]|3[01])\\..*\\.(q_proj|k_proj|v_proj|o_proj)|.*detr_encoder\\..*\\.(q_proj|k_proj|v_proj|o_proj)"
+}

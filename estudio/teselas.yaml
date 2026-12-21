@@ -1,0 +1,41 @@
+# Seis teselas de 200 × 200 m de la ortofoto del IGAC de Santiago de Cali (10 cm, EPSG:9377), todas en un
+# mismo sector del sur de la ciudad pero escogidas para que no sean iguales: casas en hilera, conjuntos con
+# piscina, canchas, un colegio con estadio y bloques de apartamentos. "esquina" es el vértice noroeste en
+# EPSG:9377 (metros).
+servicio: https://mapas2.igac.gov.co/image2/rest/services/orto/ortoCali/ImageServer
+lado_m: 200
+resolucion_m: 0.2        # SAM 3 trabaja a 1008 px: 200 m a 20 cm son 1000 px
+overture: "2026-12-16.0"
+teselas:
+  - id: casas-en-hilera
+    esquina: [4605401.6, 1935194.7]
+    que_hay: manzanas de casas de techo de barro, pegadas, con algún techo azul o blanco
+  - id: colegio-y-estadio
+    esquina: [4605601.6, 1934794.7]
+    que_hay: un colegio grande con pista atlética, piscina y techos rojos de nave
+  - id: canchas-de-tenis
+    esquina: [4605001.6, 1935194.7]
+    que_hay: canchas de polvo de ladrillo, una piscina y casas entre árboles
+  - id: conjunto-con-piscina
+    esquina: [4604801.6, 1934794.7]
+    que_hay: un conjunto cerrado alrededor de un patio con piscina, potreros y canchas de tierra
+  - id: bloques-y-parqueaderos
+    esquina: [4605001.6, 1934394.7]
+    que_hay: bloques de apartamentos en diagonal, parqueaderos y un edificio de techo blanco
+  - id: barrio-mixto
+    esquina: [4605801.6, 1934194.7]
+    que_hay: casas y edificios bajos mezclados, árboles de calle
+clases:
+  edificacion:
+    prompt: building
+    otros_prompts: [roof]   # en casas pegadas "roof" separa mejor que "building" (estudio/probar_variantes.py)
+    referencia: overture-buildings
+  piscina:
+    prompt: swimming pool
+    referencia: overture-water
+    clases_overture: [swimming_pool]
+    medir: false   # Overture tiene 1 de las ~8 piscinas que se ven en las seis teselas: no sirve de referencia
+  cancha:
+    prompt: sports field
+    referencia: overture-land_use
+    clases_overture: [pitch]
