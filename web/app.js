@@ -2,7 +2,7 @@ const COLOR = { edificacion: "#f2c230", piscina: "#3fd0e0", cancha: "#e05bd0" };
 const NOMBRE = { edificacion: "Edificaciones", piscina: "Piscinas", cancha: "Canchas" };
 const fmt = (x, d = 2) => x == null || Number.isNaN(x) ? "—" : x.toLocaleString("es-CO", { minimumFractionDigits: d, maximumFractionDigits: d });
 const pct = (x) => x == null ? "—" : Math.round(x * 100) + " %";
-let META, actual, modoEdif = "texto";
+let META, actual, modoEdif = "texto", umbral = 0, datosSam = null, datosRef = null, revelando = null;
 const visibles = { edificacion: true, piscina: true, cancha: true };
 
 const mapa = new maplibregl.Map({
@@ -17,7 +17,7 @@ mapa.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-r
 
 function filtroSam() {
   const clases = Object.keys(visibles).filter((c) => visibles[c]);
-  return ["all", ["in", ["get", "clase"], ["literal", clases]],
+  return ["all", [">=", ["coalesce", ["get", "confianza"], 1], umbral], ["in", ["get", "clase"], ["literal", clases]],
     ["any", ["all", ["==", ["get", "clase"], "edificacion"], ["==", ["get", "modo"], modoEdif]],
             ["all", ["!=", ["get", "clase"], "edificacion"], ["==", ["get", "modo"], "texto"]]]];
 }
@@ -64,10 +64,59 @@ function hallazgos() {
   document.getElementById("hallazgos").innerHTML = h.map(([t, p]) => "<div><h3>" + t + "</h3><p>" + p + "</p></div>").join("");
 }
 
+// --- IoU en vivo: se rasteriza la tesela a 0,5 m en un lienzo y se cuentan píxeles ---
+const LADO = 400;
+function lienzoDe(features, esq) {
+  const xs = esq.map((c) => c[0]), ys = esq.map((c) => c[1]);
+  const w = Math.min(...xs), e = Math.max(...xs), s = Math.min(...ys), n = Math.max(...ys);
+  const cv = document.createElement("canvas"); cv.width = cv.height = LADO;
+  const g = cv.getContext("2d"); g.fillStyle = "#fff";
+  for (const f of features) {
+    const polis = f.geometry.type === "Polygon" ? [f.geometry.coordinates] : f.geometry.type === "MultiPolygon" ? f.geometry.coordinates : [];
+    g.beginPath();
+    for (const poli of polis) for (const anillo of poli) anillo.forEach(([x, y], i) => { const px = (x - w) / (e - w) * LADO, py = (n - y) / (n - s) * LADO; i ? g.lineTo(px, py) : g.moveTo(px, py); });
+    g.fill("evenodd");
+  }
+  const d = g.getImageData(0, 0, LADO, LADO).data, m = new Uint8Array(LADO * LADO);
+  for (let i = 0; i < m.length; i++) m[i] = d[i * 4 + 3] > 127 ? 1 : 0;
+  return m;
+}
+function iou(a, b) { let i = 0, u = 0; for (let k = 0; k < a.length; k++) { const x = a[k], y = b[k]; if (x & y) i++; if (x | y) u++; } return u ? i / u : null; }
+let curvas = {};
+function calcularCurvas() {
+  curvas = {};
+  for (const [clase, modo] of [["edificacion", modoEdif], ["cancha", "texto"]]) {
+    const ref = datosRef.features.filter((f) => f.properties.clase === clase);
+    if (!ref.length) continue;
+    const mr = lienzoDe(ref, actual.esquinas);
+    const preds = datosSam.features.filter((f) => f.properties.clase === clase && f.properties.modo === modo);
+    const pts = [];
+    for (let u = 0; u <= 95; u += 5) { const p = preds.filter((f) => (f.properties.confianza ?? 1) >= u / 100); pts.push([u / 100, p.length ? iou(lienzoDe(p, actual.esquinas), mr) : 0, p.length]); }
+    curvas[clase] = pts;
+  }
+  dibujarCurva();
+}
+function dibujarCurva() {
+  const svg = document.getElementById("curva"); const X = (u) => 30 + u / 0.95 * 220, Y = (v) => 100 - v * 90;
+  let h = '<line x1="30" y1="100" x2="250" y2="100" class="eje"/><line x1="30" y1="10" x2="30" y2="100" class="eje"/>' +
+    '<text x="26" y="14" class="rot" text-anchor="end">1</text><text x="26" y="103" class="rot" text-anchor="end">0</text>' +
+    '<text x="30" y="115" class="rot">0</text><text x="250" y="115" class="rot" text-anchor="end">0,95</text><text x="140" y="115" class="rot" text-anchor="middle">confianza mínima</text>';
+  for (const [clase, pts] of Object.entries(curvas)) {
+    h += '<polyline fill="none" stroke="' + COLOR[clase] + '" stroke-width="2.5" points="' + pts.map(([u, v]) => X(u) + "," + Y(v ?? 0)).join(" ") + '"/>';
+    const p = pts.find((q) => Math.abs(q[0] - umbral) < 1e-6) || pts[0];
+    h += '<circle cx="' + X(p[0]) + '" cy="' + Y(p[1] ?? 0) + '" r="4.5" fill="' + COLOR[clase] + '" stroke="#0d1f15" stroke-width="1.5"/>';
+  }
+  h += '<line x1="' + X(umbral) + '" y1="10" x2="' + X(umbral) + '" y2="100" class="marca"/>';
+  svg.innerHTML = h;
+  const partes = Object.entries(curvas).map(([c, pts]) => { const p = pts.find((q) => Math.abs(q[0] - umbral) < 1e-6) || pts[0]; return NOMBRE[c].toLowerCase() + " IoU " + fmt(p[1]) + " con " + p[2] + " máscaras"; });
+  document.getElementById("curva-pie").textContent = partes.length ? partes.join(" · ") + " (calculado aquí, a 0,5 m)" : "Sin referencia para medir en esta tesela.";
+}
+
 function cuentas(t) {
   const filas = Object.keys(NOMBRE).map((c) => {
     const modo = c === "edificacion" ? modoEdif : "texto";
-    return "<tr><td>" + NOMBRE[c] + "</td><td class='n'>" + (((t.sam3[modo] || {})[c]) || 0) + "</td><td class='n'>" + (t.referencia[c] || 0) + "</td></tr>";
+    const n = datosSam ? datosSam.features.filter((f) => f.properties.clase === c && f.properties.modo === modo && (f.properties.confianza ?? 1) >= umbral).length : (((t.sam3[modo] || {})[c]) || 0);
+    return "<tr><td>" + NOMBRE[c] + "</td><td class='n'>" + n + "</td><td class='n'>" + (t.referencia[c] || 0) + "</td></tr>";
   });
   document.getElementById("cuentas").innerHTML = "<thead><tr><th></th><th>SAM 3</th><th>Overture</th></tr></thead><tbody>" + filas.join("") + "</tbody>";
 }
@@ -78,6 +127,7 @@ async function elegir(id) {
   document.getElementById("que").textContent = actual.que_hay[0].toUpperCase() + actual.que_hay.slice(1) + ".";
   cuentas(actual);
   const [sam, ref] = await Promise.all(["sam3", "referencia"].map((k) => fetch("datos/" + id + "_" + k + ".geojson").then((r) => r.json())));
+  datosSam = sam; datosRef = ref; detenerRevelado(); calcularCurvas();
   const img = mapa.getSource("orto");
   if (img) img.updateImage({ url: "datos/" + id + ".jpg", coordinates: actual.esquinas });
   else mapa.addSource("orto", { type: "image", url: "datos/" + id + ".jpg", coordinates: actual.esquinas });
@@ -103,6 +153,23 @@ function aplicar() {
   if (actual) cuentas(actual);
 }
 
+// --- revelar: las máscaras aparecen de la más segura a la menos segura ---
+function detenerRevelado() { if (revelando) { cancelAnimationFrame(revelando); revelando = null; if (mapa.getSource("sam") && datosSam) mapa.getSource("sam").setData(datosSam); } }
+function revelar() {
+  detenerRevelado();
+  const orden = [...datosSam.features].sort((a, b) => (b.properties.confianza ?? 1) - (a.properties.confianza ?? 1));
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) { mapa.getSource("sam").setData(datosSam); return; }
+  const t0 = performance.now(), dur = 2600;
+  const paso = (t) => {
+    const k = Math.min(1, (t - t0) / dur), n = Math.ceil(k * orden.length);
+    mapa.getSource("sam").setData({ type: "FeatureCollection", features: orden.slice(0, n) });
+    const c = orden[n - 1] ? fmt(orden[n - 1].properties.confianza ?? 1) : "—";
+    document.getElementById("pedir").textContent = "confianza " + c + "…";
+    if (k < 1) revelando = requestAnimationFrame(paso); else { revelando = null; document.getElementById("pedir").textContent = "Ver cómo responde, máscara por máscara"; }
+  };
+  revelando = requestAnimationFrame(paso);
+}
+
 mapa.on("click", "sam-borde", (e) => {
   const p = e.features[0].properties;
   new maplibregl.Popup({ closeButton: false }).setLngLat(e.lngLat).setHTML("<b>" + NOMBRE[p.clase] + "</b><br><span class='kicker'>confianza " + fmt(p.confianza) + "</span>").addTo(mapa);
@@ -122,7 +189,10 @@ mapa.on("click", "sam-borde", (e) => {
   const sel = document.getElementById("modo");
   const ed = META.clases.edificacion;
   sel.innerHTML = '<option value="texto">«' + ed.prompt + "»</option>" + ed.otros_prompts.map((p) => '<option value="texto:' + p + '">«' + p + "»</option>").join("") + '<option value="ejemplo">«' + ed.prompt + "» + 1 caja de ejemplo</option>";
-  sel.addEventListener("change", () => { modoEdif = sel.value; aplicar(); });
+  sel.addEventListener("change", () => { modoEdif = sel.value; aplicar(); calcularCurvas(); });
+  const ru = document.getElementById("umbral");
+  ru.addEventListener("input", () => { detenerRevelado(); umbral = ru.value / 100; document.getElementById("umbral-v").textContent = fmt(umbral); aplicar(); dibujarCurva(); });
+  document.getElementById("pedir").addEventListener("click", revelar);
   document.getElementById("ref").addEventListener("change", aplicar);
   document.getElementById("teselas").innerHTML = META.teselas.map((t) => '<button type="button" data-id="' + t.id + '" aria-pressed="false" title="' + t.que_hay + '"><img src="datos/' + t.id + '.jpg" alt="' + t.id.replace(/-/g, " ") + '" loading="lazy"></button>').join("");
   document.querySelectorAll("#teselas button").forEach((b) => b.addEventListener("click", () => elegir(b.dataset.id)));

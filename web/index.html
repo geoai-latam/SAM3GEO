@@ -27,6 +27,13 @@
     <p class="que" id="que"></p>
     <fieldset id="capas"><legend>Lo que encontró SAM 3</legend></fieldset>
     <label>Prompt para edificaciones <select id="modo"></select></label>
+    <div class="umbral">
+      <label for="umbral">Confianza mínima <output id="umbral-v">0,00</output></label>
+      <input type="range" id="umbral" min="0" max="95" step="5" value="0">
+      <svg id="curva" viewBox="0 0 260 120" role="img" aria-label="IoU contra Overture según la confianza mínima"></svg>
+      <p class="kicker" id="curva-pie"></p>
+      <button type="button" id="pedir" class="boton">Ver cómo responde, máscara por máscara</button>
+    </div>
     <label class="check capa"><input type="checkbox" id="ref"> <span class="muestra" style="border-color:#fff;border-style:dashed"></span> Overture (la referencia)</label>
     <table class="cuentas" id="cuentas"></table>
   </div>
