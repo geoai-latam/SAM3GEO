@@ -73,3 +73,11 @@ legend{font-size:13px;font-weight:500;padding:0;margin-bottom:4px}
 #curva .rot{font:10px "JetBrains Mono",monospace;fill:rgba(28,51,40,.75)}
 .boton{font:inherit;font-size:14px;background:transparent;border:1px solid #1c3328;color:#1c3328;padding:7px 12px;border-radius:2px;cursor:pointer;text-align:left}
 .boton:hover{background:#1c3328;color:#f4f2ea}
+
+/* enlace al mapa bajo la entrada: en el celular el visor queda dos pantallas abajo */
+.ir-mapa{margin:12px 0 0}
+.ir-mapa a{display:inline-block;background:#0f5636;color:#fff;text-decoration:none;padding:9px 16px;border-radius:2px;font-weight:500}
+.ir-mapa a:hover{background:#0d1f15;color:#fff}
+@media (min-width:1000px){.ir-mapa{display:none}}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
