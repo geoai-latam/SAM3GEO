@@ -66,7 +66,7 @@ El [notebook](sam3_ortofoto_cali.ipynb) hace una tesela de punta a punta en Cola
 [facebook/sam3](https://huggingface.co/facebook/sam3) y guarda tu token como `HF_TOKEN`.
 
 ```bash
-pip install "transformers>=4.57" torch rasterio duckdb shapely pyproj pyyaml requests pillow
+pip install "transformers>=5.0" torch rasterio duckdb shapely pyproj pyyaml requests pillow
 python -m estudio.preparar       # teselas del IGAC y referencia de Overture en datos/
 python -m estudio.evaluar        # SAM 3 en cada tesela: resultados/metricas.json y polígonos por tesela
 python -m estudio.exportar_web   # capas del visor en web/datos/
