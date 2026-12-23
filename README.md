@@ -6,6 +6,9 @@
 
 ![SAM 3 con la palabra «roof» sobre casas pegadas del sur de Cali, con las huellas de Overture punteadas](docs/casas-pegadas.png)
 
+El visor deja mover la **confianza mínima** y ver al instante qué máscaras quedan, junto con la curva de IoU contra
+Overture para cada umbral, calculada en el navegador. También muestra las máscaras de la más segura a la menos segura.
+
 ## El estudio: ¿qué encuentra SAM 3 en la ortofoto de Cali sin entrenarlo?
 
 SAM 3 (Meta, noviembre de 2025) segmenta objetos a partir de una palabra. Le pedimos *building*, *swimming pool* y
