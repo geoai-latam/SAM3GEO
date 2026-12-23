@@ -55,8 +55,8 @@ tesela en más de 0,05.** IoU de edificaciones:
 Cumple: mejora las seis teselas. Pero la sorpresa es otra: **la mayor ganancia es gratis.** SAM 3 trae una cabeza de
 segmentación semántica que casi nadie lee, y en las casas pegadas pasa de 0,17 a 0,72
 sin entrenar nada. El LoRA suma unos 3 puntos encima. Si lo que se necesita es un mapa de cobertura y no
-objetos sueltos, conviene empezar por ahí. El adaptador (5,8 MB) y su ficha están listos en `modelos/` para subirlos
-a Hugging Face; las teselas de evaluación son vecinas de las de entrenamiento, así que no prueba que generalice a
+objetos sueltos, conviene empezar por ahí. El adaptador (5,8 MB) está en Hugging Face,
+[sforero77/sam3-cali-edificaciones](https://huggingface.co/sforero77/sam3-cali-edificaciones), con su ficha; las teselas de evaluación son vecinas de las de entrenamiento, así que no prueba que generalice a
 otra ciudad.
 
 ### Correrlo
