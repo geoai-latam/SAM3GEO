@@ -62,7 +62,9 @@ otra ciudad.
 ### Correrlo
 
 El [notebook](sam3_ortofoto_cali.ipynb) hace una tesela de punta a punta en Colab y deja los polígonos en GeoJSON
-(EPSG:9377, listos para QGIS o ArcGIS). SAM 3 tiene acceso controlado en Hugging Face: pide acceso en
+en EPSG:9377. El sistema va en el miembro `crs`, que el estándar actual de GeoJSON (RFC 7946) ya no reconoce: QGIS y
+GDAL lo leen, pero ArcGIS Pro supone WGS84 al abrir un GeoJSON. Para ArcGIS, pásalo antes a GeoPackage con
+`ogr2ogr -f GPKG salida.gpkg tesela.geojson`, que conserva el EPSG:9377. SAM 3 tiene acceso controlado en Hugging Face: pide acceso en
 [facebook/sam3](https://huggingface.co/facebook/sam3) y guarda tu token como `HF_TOKEN`.
 
 ```bash
