@@ -47,7 +47,7 @@ habitual (instancias) viene de leer la cabeza semántica; el LoRA suma unos 3 pu
 from transformers import Sam3Model, Sam3Processor
 from peft import PeftModel
 m = Sam3Model.from_pretrained("facebook/sam3")
-m = PeftModel.from_pretrained(m, "<este repositorio>")
+m = PeftModel.from_pretrained(m, "sforero77/sam3-cali-edificaciones")
 proc = Sam3Processor.from_pretrained("facebook/sam3")
 sal = m(**proc(images=imagen, text="building", return_tensors="pt"))
 mapa = sal.semantic_seg.sigmoid()   # 288 × 288, se reescala a la tesela
