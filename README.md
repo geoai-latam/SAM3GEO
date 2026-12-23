@@ -6,6 +6,9 @@
 
 ![SAM 3 con la palabra «roof» sobre casas pegadas del sur de Cali, con las huellas de Overture punteadas](docs/casas-pegadas.png)
 
+El visor deja mover la **confianza mínima** y ver al instante qué máscaras quedan, junto con la curva de IoU contra
+Overture para cada umbral, calculada en el navegador. También muestra las máscaras de la más segura a la menos segura.
+
 ## El estudio: ¿qué encuentra SAM 3 en la ortofoto de Cali sin entrenarlo?
 
 SAM 3 (Meta, noviembre de 2025) segmenta objetos a partir de una palabra. Le pedimos *building*, *swimming pool* y
@@ -63,7 +66,7 @@ El [notebook](sam3_ortofoto_cali.ipynb) hace una tesela de punta a punta en Cola
 [facebook/sam3](https://huggingface.co/facebook/sam3) y guarda tu token como `HF_TOKEN`.
 
 ```bash
-pip install "transformers>=4.57" torch rasterio duckdb shapely pyproj pyyaml requests pillow
+pip install "transformers>=5.0" torch rasterio duckdb shapely pyproj pyyaml requests pillow
 python -m estudio.preparar       # teselas del IGAC y referencia de Overture en datos/
 python -m estudio.evaluar        # SAM 3 en cada tesela: resultados/metricas.json y polígonos por tesela
 python -m estudio.exportar_web   # capas del visor en web/datos/

@@ -61,3 +61,23 @@ legend{font-size:13px;font-weight:500;padding:0;margin-bottom:4px}
 .tabla td{font-family:"JetBrains Mono",monospace;font-size:13px;font-variant-numeric:tabular-nums}
 .tabla thead th{border-bottom:1px solid var(--forest);font-weight:500}
 @media (max-width:900px){.hallazgos{grid-template-columns:1fr}.teselas{grid-template-columns:repeat(6,1fr)}}
+
+/* umbral de confianza y curva de IoU en vivo */
+.umbral{display:flex;flex-direction:column;gap:6px;border-top:1px solid rgba(28,51,40,.18);padding-top:10px}
+.umbral label{display:flex;justify-content:space-between;font-size:14px}
+.umbral output{font-family:"JetBrains Mono",monospace;font-variant-numeric:tabular-nums}
+.umbral input{width:100%;accent-color:#1c3328}
+#curva{width:100%;height:auto;background:#f4f2ea;border:1px solid rgba(28,51,40,.18)}
+#curva .eje{stroke:rgba(28,51,40,.5);stroke-width:1}
+#curva .marca{stroke:#0d1f15;stroke-width:1;stroke-dasharray:3 2}
+#curva .rot{font:10px "JetBrains Mono",monospace;fill:rgba(28,51,40,.75)}
+.boton{font:inherit;font-size:14px;background:transparent;border:1px solid #1c3328;color:#1c3328;padding:7px 12px;border-radius:2px;cursor:pointer;text-align:left}
+.boton:hover{background:#1c3328;color:#f4f2ea}
+
+/* enlace al mapa bajo la entrada: en el celular el visor queda dos pantallas abajo */
+.ir-mapa{margin:12px 0 0}
+.ir-mapa a{display:inline-block;background:#0f5636;color:#fff;text-decoration:none;padding:9px 16px;border-radius:2px;font-weight:500}
+.ir-mapa a:hover{background:#0d1f15;color:#fff}
+@media (min-width:1000px){.ir-mapa{display:none}}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
